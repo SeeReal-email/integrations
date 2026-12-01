@@ -12,12 +12,23 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "README.md"],
-  "keywords": ["better-auth", "disposable-email", "temporary-email", "signup", "fraud", "seereal"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "better-auth",
+    "disposable-email",
+    "temporary-email",
+    "signup",
+    "fraud",
+    "seereal"
+  ],
   "homepage": "https://seereal.email",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/plugin.test.mjs"
+    "test": "npm run build && node --test test/plugin.test.mjs",
+    "prepublishOnly": "npm test"
   },
   "peerDependencies": {
     "better-auth": ">=1.2.0"
@@ -26,5 +37,17 @@
     "better-auth": "^1.3.0",
     "typescript": "^5.6.0",
     "@types/node": "^22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SeeReal-email/integrations.git",
+    "directory": "better-auth"
+  },
+  "bugs": {
+    "url": "https://github.com/SeeReal-email/integrations/issues"
+  },
+  "author": "SeeReal <silas@seereal.email>",
+  "publishConfig": {
+    "access": "public"
   }
 }
