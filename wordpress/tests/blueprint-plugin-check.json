@@ -1,0 +1,30 @@
+{
+  "preferredVersions": {
+    "php": "8.2",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "mkdir",
+      "path": "/pctmp"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "plugin-check"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "/wordpress/wp-content/plugins/seereal-signup-guard/seereal-signup-guard.php"
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp eval '$r = WP_CLI::runcommand(\"plugin check seereal-signup-guard --format=json --include-low-severity-errors --include-low-severity-warnings\", array(\"return\" => \"all\", \"launch\" => false, \"exit_error\" => false)); file_put_contents(\"/out/plugin-check.json\", json_encode(array(\"stdout\" => $r->stdout, \"stderr\" => $r->stderr, \"code\" => $r->return_code)));'"
+    }
+  ]
+}
