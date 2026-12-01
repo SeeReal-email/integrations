@@ -1,0 +1,19 @@
+# SeeReal Signup Guard for WordPress
+
+Stops throwaway emails on the WordPress registration form, WooCommerce registration and multisite signups.
+
+## Install
+
+1. Download `dist/seereal-signup-guard-0.1.0.zip`.
+2. In WordPress: **Plugins → Add New → Upload Plugin**, pick the ZIP, activate.
+3. Go to **Settings → SeeReal** and paste your key. Or put it in `wp-config.php`:
+   ```php
+   define( 'SEEREAL_API_KEY', 'sr_beta_...' );
+   ```
+4. Try a few addresses with the test form on the same page.
+
+Each address is checked once and cached for an hour, and if SeeReal doesn't answer within 3 seconds the registration goes through.
+
+Want different messages? Use the `seereal_signup_guard_message` filter. Return an empty string to allow an address.
+
+`tests/blueprint-mocked.json` runs the plugin in [WordPress Playground](https://wordpress.github.io/wordpress-playground/) with a fake API.

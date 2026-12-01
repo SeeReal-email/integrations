@@ -1,0 +1,44 @@
+# @seereal/better-auth
+
+Better Auth plugin that stops throwaway emails at signup, using [SeeReal](https://seereal.email).
+
+```ts
+import { betterAuth } from "better-auth";
+import { seereal } from "@seereal/better-auth";
+
+export const auth = betterAuth({
+  // ...your config
+  plugins: [seereal()],
+});
+```
+
+Put your key in `SEEREAL_API_KEY` and that's it. If an address gets rejected, Better Auth answers with a 400, `code: "SEEREAL_EMAIL_REJECTED"` and a message you can show to the user directly.
+
+By default it checks email sign-up, magic link, email OTP and change email.
+
+## Options
+
+```ts
+seereal({
+  apiKey: "sr_beta_...",     // default: process.env.SEEREAL_API_KEY
+  timeoutMs: 3000,           // after this the signup just goes through
+  blockDisposable: true,
+  blockUndeliverable: true,  // domains that can't receive mail
+  blockTypos: true,          // "Did you mean ...?"
+  blockRelays: false,        // Hide My Email etc. are real people
+  paths: ["/sign-up/email"], // only guard these endpoints
+  decide: (result) => null,  // your own rule: return a message to block, null to allow
+  onError: (err, email) => console.warn(err),
+});
+```
+
+`checkEmail(email, options)` is exported as well if you want to check addresses somewhere else.
+
+## Tests
+
+```sh
+npm install
+npm test
+```
+
+The tests start a real Better Auth instance with an in-memory database and a fake SeeReal API.

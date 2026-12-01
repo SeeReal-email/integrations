@@ -1,0 +1,5 @@
+node_modules/
+dist/
+!wordpress/dist/
+wordpress/tests/out/
+.env*
