@@ -26,7 +26,11 @@ If the check cannot run (no key, timeout, network error), the signup goes throug
 
 = External service =
 
-This plugin sends the email address being registered to the SeeReal API (https://app.seereal.email) to check it. SeeReal keeps only the domain, the result and the time, never the full address. Privacy policy: https://seereal.email/privacy
+This plugin relies on SeeReal, an external service, to check the email address of each new registration. When someone registers, the plugin sends that email address to the SeeReal API (https://app.seereal.email/api/v1/check). Nothing is sent before a registration form is submitted, and nothing is sent if no API key is set. SeeReal keeps only the domain, the result and the time, never the full address.
+
+* Service: https://seereal.email
+* Terms of use: https://seereal.email/terms
+* Privacy policy: https://seereal.email/privacy
 
 == Installation ==
 
