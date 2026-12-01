@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       SeeReal Signup Guard
- * Plugin URI:        https://seereal.email
+ * Plugin URI:        https://github.com/SeeReal-email/integrations/tree/main/wordpress
  * Description:       Blocks throwaway (disposable) email addresses at registration, including brand-new temp-mail domains that blocklists miss. Works with WordPress, WooCommerce and multisite signups.
  * Version:           0.1.0
  * Requires at least: 5.8
