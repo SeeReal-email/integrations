@@ -243,7 +243,7 @@ function seereal_sg_render_settings() {
 						<?php else : ?>
 							<input type="password" id="seereal_sg_key" name="<?php echo esc_attr( SEEREAL_SG_OPTION ); ?>[api_key]" value="" class="regular-text" autocomplete="off"
 								placeholder="<?php echo esc_attr( $s['api_key'] ? __( 'Key saved. Leave empty to keep it.', 'seereal-signup-guard' ) : 'sr_beta_...' ); ?>" />
-							<p class="description"><?php esc_html_e( 'Get a free beta key at seereal.email.', 'seereal-signup-guard' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Get a free beta key at seereal.email/get-key.', 'seereal-signup-guard' ); ?></p>
 						<?php endif; ?>
 					</td>
 				</tr>

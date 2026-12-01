@@ -6,7 +6,7 @@ Stops throwaway emails on the WordPress registration form, WooCommerce registrat
 
 1. Download `dist/seereal-signup-guard-0.1.0.zip`.
 2. In WordPress: **Plugins → Add New → Upload Plugin**, pick the ZIP, activate.
-3. Go to **Settings → SeeReal** and paste your key. Or put it in `wp-config.php`:
+3. Go to **Settings → SeeReal** and paste your key (free at https://seereal.email/get-key). Or put it in `wp-config.php`:
    ```php
    define( 'SEEREAL_API_KEY', 'sr_beta_...' );
    ```

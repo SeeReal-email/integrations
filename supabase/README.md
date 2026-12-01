@@ -6,6 +6,8 @@ The function checks Supabase's webhook signature, so only your project can call 
 
 ## Setup
 
+You need a SeeReal key. Get a free one at https://seereal.email/get-key.
+
 1. Copy `functions/seereal-before-user-created` into `supabase/functions/` in your project.
 2. Deploy:
    ```sh

@@ -36,7 +36,7 @@ This plugin relies on SeeReal, an external service, to check the email address o
 
 1. Upload the `seereal-signup-guard` folder to `/wp-content/plugins/` or install the ZIP under Plugins > Add New > Upload.
 2. Activate the plugin.
-3. Go to Settings > SeeReal and enter your API key, or add `define( 'SEEREAL_API_KEY', 'sr_beta_...' );` to wp-config.php.
+3. Get a free key at https://seereal.email/get-key, then go to Settings > SeeReal and enter it, or add `define( 'SEEREAL_API_KEY', 'sr_beta_...' );` to wp-config.php.
 4. Use "Test an address" on the same page to try it.
 
 == Frequently Asked Questions ==

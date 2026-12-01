@@ -14,7 +14,7 @@ They all behave the same way:
 - privacy relay (Hide My Email, Firefox Relay): allowed, those are real people
 - SeeReal down or slow: the signup goes through, we never break your form
 
-You need an API key. We're in beta and keys are free, just write to silas@seereal.email.
+You need an API key. We're in beta and keys are free: get one at https://seereal.email/get-key.
 
 ## License
 
