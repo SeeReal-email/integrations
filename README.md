@@ -16,6 +16,8 @@ They all behave the same way:
 
 You need an API key. We're in beta and keys are free: get one at https://seereal.email/get-key.
 
+Using another stack? The API is one POST request: see [API.md](API.md).
+
 ## License
 
 Better Auth and Supabase code: MIT. The WordPress plugin is GPL-2.0-or-later, like WordPress itself.

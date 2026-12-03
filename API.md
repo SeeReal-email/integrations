@@ -1,0 +1,151 @@
+# SeeReal API
+
+One call tells you if an email address is a throwaway inbox, a domain that can't receive mail, a typo, or a real person. It's built for signup forms.
+
+SeeReal is in beta. Keys are free: https://seereal.email/get-key
+
+## Check one address
+
+```
+POST https://app.seereal.email/api/v1/check
+Authorization: Bearer sr_beta_...
+Content-Type: application/json
+
+{"email": "jane@mailinator.com"}
+```
+
+```sh
+curl -X POST https://app.seereal.email/api/v1/check \
+  -H "Authorization: Bearer $SEEREAL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"jane@mailinator.com"}'
+```
+
+Answer:
+
+```json
+{
+  "email": "jane@mailinator.com",
+  "domain": "mailinator.com",
+  "action": "block",
+  "verdict": "CONFIRMED_BURNER",
+  "is_disposable": true,
+  "risk_score": 100,
+  "reasons": ["Domain is in the curated disposable-provider dataset."],
+  "suggestion": null,
+  "relay_provider": null,
+  "latency_ms": 1.4,
+  "remaining": 992
+}
+```
+
+Keep the key on your server. Don't call the API from the browser.
+
+## Check up to 50 at once
+
+```
+POST https://app.seereal.email/api/v1/check/batch
+
+{"emails": ["a@gmail.com", "b@yopmail.com"]}
+```
+
+```json
+{
+  "results": [
+    { "email": "a@gmail.com", "action": "allow", "verdict": "CLEAN", "...": "..." },
+    { "email": "b@yopmail.com", "action": "block", "verdict": "CONFIRMED_BURNER", "...": "..." }
+  ],
+  "invalid": [],
+  "remaining": 988
+}
+```
+
+Addresses that aren't valid email syntax are listed in `invalid` and don't use up a check.
+
+## Fields
+
+| Field | Type | Meaning |
+|---|---|---|
+| `email` | string | The address, trimmed and lowercased. |
+| `domain` | string | The part after `@`. |
+| `action` | `allow` \| `review` \| `block` | What to do at signup. Build your logic on this. |
+| `verdict` | string | Why, as a stable code (see below). |
+| `is_disposable` | boolean | `true` for throwaway inboxes. |
+| `risk_score` | 0–100 | Higher means more likely fake. |
+| `reasons` | string[] | Plain-English explanation, up to 6. Good for logs, not for logic. The wording can change. |
+| `suggestion` | string \| null | The corrected address for typos, e.g. `jane@gmail.com` for `jane@gmial.com`. |
+| `relay_provider` | string \| null | Set for privacy relays, e.g. `DuckDuckGo Email Protection`. |
+| `latency_ms` | number | Time the check took on our side. |
+| `remaining` | number \| null | Checks left on your key. `null` means no limit. |
+
+## What `action` means
+
+- **`block`**: a throwaway inbox, or a domain that can't receive mail. Reject the signup with a friendly message.
+- **`review`**: probably a typo, or something we couldn't confirm. Show the `suggestion` if there is one ("Did you mean jane@gmail.com?"), otherwise let it through and keep an eye on it.
+- **`allow`**: a real mailbox. Privacy relays like Apple Hide My Email, Firefox Relay and DuckDuckGo are `allow` too: a real person reads that mail.
+
+## Verdicts you'll see
+
+| `verdict` | `action` | Example |
+|---|---|---|
+| `CLEAN` | allow | `gmail.com`, a company domain |
+| `FORWARDING_RELAY` | allow | `duck.com`, `privaterelay.appleid.com` |
+| `CONFIRMED_BURNER` | block | `mailinator.com`, `yopmail.com` |
+| `HIGH_CONFIDENCE_DISPOSABLE` | block | a new temp-mail domain that isn't on any list yet |
+| `NON_EXISTENT_DOMAIN` | block | a domain that doesn't exist, `name@foo.invalid` |
+| `UNDELIVERABLE_NO_MX` | block | `example.com`, domains with no mail server |
+| `TYPO_CORRECTION` | review | `gmial.com`, `hotmai.com` |
+| `SUSPICIOUS_CANDIDATE` | review | some signals point to a burner, not enough to block |
+| `DNS_INCONCLUSIVE` | review | DNS didn't answer in time; try again later |
+
+New verdict codes may be added. Treat an unknown code by its `action`.
+
+## Errors
+
+Errors come back as `{"error": {"code": "...", "message": "..."}}`.
+
+| HTTP | `code` | When |
+|---|---|---|
+| 400 | `BAD_REQUEST` | The body isn't the JSON shown above. |
+| 400 | `INVALID_EMAIL` | No valid email address in the request. |
+| 400 | `NO_EMAILS` / `TOO_MANY` | Batch with 0 or more than 50 addresses. |
+| 401 | `INVALID_KEY` | Missing, wrong, expired or revoked key. |
+| 402 | `QUOTA_EXCEEDED` | The key has used all its checks. |
+| 429 | `RATE_LIMITED` | More than 20 requests a second or 600 a minute per key. |
+| 503 | `ENGINE_UNAVAILABLE` | Short outage on our side. |
+
+## Don't let us break your signup
+
+Call SeeReal with a short timeout (we use 1,200 to 3,000 ms in our plugins). If the call times out or returns an error, let the signup through and log it. A missed burner is better than a real customer who can't sign up.
+
+```ts
+async function checkEmail(email: string) {
+  try {
+    const res = await fetch("https://app.seereal.email/api/v1/check", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.SEEREAL_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return null; // fail open
+    return await res.json();
+  } catch {
+    return null; // fail open
+  }
+}
+```
+
+## Ready-made integrations
+
+- [WordPress](wordpress)
+- [Better Auth](better-auth)
+- [Supabase Auth](supabase)
+
+## Privacy
+
+We only keep the domain of each address you check, never the full email address. Details: https://seereal.email/privacy
+
+Questions: silas@seereal.email
