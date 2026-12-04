@@ -3,3 +3,4 @@ dist/
 !wordpress/dist/
 wordpress/tests/out/
 .env*
+wordpress/svn/

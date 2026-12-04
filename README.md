@@ -2,7 +2,7 @@
 
 Drop-in integrations for [SeeReal](https://seereal.email), an API that tells you at signup if an email is a throwaway inbox. It also knows new temp-mail domains that haven't made it onto the public blocklists yet.
 
-- [`wordpress/`](wordpress) - WordPress plugin. Covers the normal registration form, WooCommerce and multisite.
+- [`wordpress/`](wordpress) - WordPress plugin, also [on WordPress.org](https://wordpress.org/plugins/seereal-signup-guard/). Covers the normal registration form, WooCommerce and multisite.
 - [`better-auth/`](better-auth) - plugin for [Better Auth](https://better-auth.com).
 - [`supabase/`](supabase) - Edge Function for the Supabase "Before User Created" auth hook.
 
