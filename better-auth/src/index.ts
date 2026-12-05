@@ -30,6 +30,11 @@ export interface SeeRealOptions {
   blockTypos?: boolean;
   /** Also block privacy relays (Hide My Email, Firefox Relay). Default false: they forward to real people. */
   blockRelays?: boolean;
+  /**
+   * Send only the domain (e.g. "gmail.com") to SeeReal, never the full address, so no personal data
+   * leaves your server. Detection is the same; typo hints are rebuilt locally. Default false.
+   */
+  domainOnly?: boolean;
   /** Which Better Auth endpoints to guard. Default: email sign-up, magic link, email OTP and change email. */
   paths?: string[];
   /** Custom decision: return an error message to block, or null to allow. Runs instead of the built-in rules. */
@@ -50,17 +55,25 @@ export async function checkEmail(email: string, options: SeeRealOptions = {}): P
     options.onError?.(new Error("SeeReal: no API key (set SEEREAL_API_KEY or pass apiKey)"), email);
     return null;
   }
+  const at = email.lastIndexOf("@");
+  const local = at > 0 ? email.slice(0, at) : "";
+  const domain = at > 0 ? email.slice(at + 1) : email;
   try {
     const res = await doFetch(options.endpoint ?? "https://app.seereal.email/api/v1/check", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify(options.domainOnly ? { domain } : { email }),
       signal: AbortSignal.timeout(options.timeoutMs ?? 3000),
     });
     const body = (await res.json().catch(() => null)) as (SeeRealResult & { error?: { code: string } }) | null;
     if (!res.ok || !body || typeof body.action !== "string") {
       options.onError?.(new Error(`SeeReal: ${body?.error?.code ?? `HTTP ${res.status}`}`), email);
       return null;
+    }
+    if (options.domainOnly) {
+      // The API answered for the domain only: put the user's own address and typo hint back together here.
+      body.email = email;
+      if (body.suggestion && !body.suggestion.includes("@") && local) body.suggestion = `${local}@${body.suggestion}`;
     }
     return body;
   } catch (err) {

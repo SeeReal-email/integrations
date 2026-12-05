@@ -19,6 +19,8 @@ export interface Config {
   timeoutMs?: number;
   blockRelays?: boolean;
   blockTypos?: boolean;
+  /** Send only the domain to SeeReal, never the full address. Typo hints are rebuilt here. */
+  domainOnly?: boolean;
   fetch?: typeof fetch;
 }
 
@@ -38,15 +40,23 @@ export function decide(r: SeeRealResult, cfg: Config): string | null {
 
 async function check(email: string, cfg: Config): Promise<SeeRealResult | null> {
   if (!cfg.apiKey) return null;
+  const at = email.lastIndexOf("@");
+  const local = at > 0 ? email.slice(0, at) : "";
+  const domain = at > 0 ? email.slice(at + 1) : email;
   try {
     const res = await (cfg.fetch ?? fetch)(cfg.endpoint ?? "https://app.seereal.email/api/v1/check", {
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify(cfg.domainOnly ? { domain } : { email }),
       signal: AbortSignal.timeout(cfg.timeoutMs ?? 3000),
     });
     const body = await res.json().catch(() => null);
-    return res.ok && body && typeof body.action === "string" ? (body as SeeRealResult) : null;
+    if (!res.ok || !body || typeof body.action !== "string") return null;
+    const result = body as SeeRealResult;
+    if (cfg.domainOnly && result.suggestion && !result.suggestion.includes("@") && local) {
+      result.suggestion = `${local}@${result.suggestion}`;
+    }
+    return result;
   } catch {
     return null;
   }

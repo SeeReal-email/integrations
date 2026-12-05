@@ -26,6 +26,7 @@ seereal({
   blockUndeliverable: true,  // domains that can't receive mail
   blockTypos: true,          // "Did you mean ...?"
   blockRelays: false,        // Hide My Email etc. are real people
+  domainOnly: false,         // true: send only "gmail.com", never the address
   paths: ["/sign-up/email"], // only guard these endpoints
   decide: (result) => null,  // your own rule: return a message to block, null to allow
   onError: (err, email) => console.warn(err),
@@ -42,3 +43,7 @@ npm test
 ```
 
 The tests start a real Better Auth instance with an in-memory database and a fake SeeReal API.
+
+## Domain-only mode
+
+Set `domainOnly: true` and the plugin sends SeeReal only the domain of each address, never the address itself, so no personal data leaves your server. Detection is the same, and "Did you mean ...?" hints still show the user's full corrected address because the plugin puts it back together locally.

@@ -8,5 +8,6 @@ Deno.serve((req) =>
     hookSecret: Deno.env.get("BEFORE_USER_CREATED_HOOK_SECRET"),
     blockRelays: Deno.env.get("SEEREAL_BLOCK_RELAYS") === "true",
     blockTypos: Deno.env.get("SEEREAL_BLOCK_TYPOS") !== "false",
+    domainOnly: Deno.env.get("SEEREAL_DOMAIN_ONLY") === "true",
   })
 );

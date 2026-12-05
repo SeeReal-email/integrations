@@ -41,6 +41,39 @@ Answer:
 
 Keep the key on your server. Don't call the API from the browser.
 
+## Domain-only mode: no personal data
+
+Don't want to send your users' email addresses anywhere? Send just the domain. A bare domain like `gmail.com` isn't personal data, so nothing about your users leaves your server, and you don't need to list SeeReal as a recipient of email addresses.
+
+```
+POST https://app.seereal.email/api/v1/check
+
+{"domain": "mailinator.com"}
+```
+
+```json
+{
+  "email": null,
+  "domain": "mailinator.com",
+  "action": "block",
+  "verdict": "CONFIRMED_BURNER",
+  "is_disposable": true,
+  "risk_score": 100,
+  "reasons": ["Domain is in the curated disposable-provider dataset."],
+  "suggestion": null,
+  "relay_provider": null,
+  "latency_ms": 4.6,
+  "remaining": 985
+}
+```
+
+Detection is the same: we compared domain-only and full-address checks on 1,000 labelled domains and got the same answer for every well-formed address. Two differences remain:
+
+- `email` is always `null`, and a typo `suggestion` is just the domain (`"gmail.com"`), so put the user's local part in front yourself.
+- Checks that need the part before the `@` (like a malformed local part) can't run. Validate the address format on your side.
+
+Send either `email` or `domain`, not both. For batches, use `{"domains": [...]}` instead of `{"emails": [...]}`.
+
 ## Check up to 50 at once
 
 ```
@@ -108,6 +141,7 @@ Errors come back as `{"error": {"code": "...", "message": "..."}}`.
 |---|---|---|
 | 400 | `BAD_REQUEST` | The body isn't the JSON shown above. |
 | 400 | `INVALID_EMAIL` | No valid email address in the request. |
+| 400 | `INVALID_DOMAIN` | No valid domain in a domain-only request. |
 | 400 | `NO_EMAILS` / `TOO_MANY` | Batch with 0 or more than 50 addresses. |
 | 401 | `INVALID_KEY` | Missing, wrong, expired or revoked key. |
 | 402 | `QUOTA_EXCEEDED` | The key has used all its checks. |

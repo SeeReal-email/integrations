@@ -62,3 +62,17 @@ Deno.test("wrong signature is refused", async () => {
   const res = await handle(signedRequest("jane.doe@gmail.com", btoa("some-other-secret-0123456789")), cfg);
   assertEquals(res.status, 401);
 });
+
+Deno.test("domainOnly sends only the domain and rebuilds the typo hint", async () => {
+  const sent: unknown[] = [];
+  const domainFetch = ((_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    sent.push(body);
+    const answer = { email: null, domain: body.domain, action: "review", verdict: "TYPO_CORRECTION", is_disposable: false, suggestion: "gmail.com", relay_provider: null };
+    return Promise.resolve(new Response(JSON.stringify(answer), { status: 200 }));
+  }) as unknown as typeof fetch;
+  const res = await handle(signedRequest("jane.doe@gmial.com"), { ...cfg, fetch: domainFetch, domainOnly: true });
+  const body = await res.json();
+  assertMatch(body.error.message, /Did you mean jane\.doe@gmail\.com\?/);
+  assertEquals(sent, [{ domain: "gmial.com" }]);
+});

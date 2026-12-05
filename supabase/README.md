@@ -19,7 +19,7 @@ You need a SeeReal key. Get a free one at https://seereal.email/get-key.
    supabase secrets set SEEREAL_API_KEY=sr_beta_... BEFORE_USER_CREATED_HOOK_SECRET="v1,whsec_..."
    ```
 
-Optional: `SEEREAL_BLOCK_RELAYS=true` to also block Hide My Email and friends, `SEEREAL_BLOCK_TYPOS=false` to let typos through.
+Optional: `SEEREAL_BLOCK_RELAYS=true` to also block Hide My Email and friends, `SEEREAL_BLOCK_TYPOS=false` to let typos through, `SEEREAL_DOMAIN_ONLY=true` to send SeeReal only the domain of each address (no personal data leaves Supabase).
 
 ## Tests
 

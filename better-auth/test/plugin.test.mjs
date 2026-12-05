@@ -77,3 +77,34 @@ test("sends the key as a Bearer token to the check endpoint", () => {
     assert.equal(r.auth, "Bearer sr_beta_test");
   }
 });
+
+test("domainOnly sends only the domain and rebuilds the typo hint", async () => {
+  const sent = [];
+  const domainFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    sent.push(body);
+    const answer =
+      body.domain === "gmial.com"
+        ? { email: null, domain: "gmial.com", action: "review", verdict: "TYPO_CORRECTION", is_disposable: false, suggestion: "gmail.com", relay_provider: null }
+        : { email: null, domain: body.domain, action: "block", verdict: "CONFIRMED_BURNER", is_disposable: true, suggestion: null, relay_provider: null };
+    return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const privateAuth = betterAuth({
+    secret: "test-secret-test-secret-test-secret-123",
+    baseURL: "http://localhost:3000",
+    database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
+    emailAndPassword: { enabled: true },
+    plugins: [seereal({ apiKey: "sr_beta_test", fetch: domainFetch, domainOnly: true })],
+  });
+  const attempt = async (email) => {
+    try {
+      await privateAuth.api.signUpEmail({ body: { email, password: "correct-horse-battery", name: "Test" } });
+      return "ok";
+    } catch (err) {
+      return err.body?.message ?? err.message;
+    }
+  };
+  assert.match(await attempt("jane.doe@gmial.com"), /Did you mean jane\.doe@gmail\.com\?/);
+  assert.match(await attempt("tester@mailinator.com"), /permanent email address/);
+  assert.deepEqual(sent, [{ domain: "gmial.com" }, { domain: "mailinator.com" }]);
+});
