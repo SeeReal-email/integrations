@@ -74,6 +74,33 @@ Detection is the same: we compared domain-only and full-address checks on 1,000 
 
 Send either `email` or `domain`, not both. For batches, use `{"domains": [...]}` instead of `{"emails": [...]}`.
 
+## Flag AI agent mailboxes (opt-in)
+
+AI agents now get their own inboxes: Grok Bot (xAI) gives every account an address on `mail.grokbot.com`, and services like AgentMail, Nylas Agent Accounts and Pidgeon hand out inboxes through an API. These are real mailboxes on established domains, so throwaway checks pass them. Add `"flag_agents": true` to find them:
+
+```
+POST https://app.seereal.email/api/v1/check
+
+{"email": "helper@mail.grokbot.com", "flag_agents": true}
+```
+
+```json
+{
+  "email": "helper@mail.grokbot.com",
+  "action": "review",
+  "verdict": "CLEAN",
+  "agent_mailbox": { "provider": "Grok Bot (xAI)", "signal": "provider_domain" },
+  "reasons": ["AI agent mailbox: the address is on Grok Bot (xAI)'s agent inbox domain.", "..."],
+  "...": "..."
+}
+```
+
+- It's **off by default**. Without `flag_agents` the response is exactly the same as before and has no `agent_mailbox` field.
+- It **never blocks**. A found agent mailbox turns `allow` into `review`; a `block` stays a `block`. What you do with an agent signup (allow it, ask for a human, limit free credits) is up to you.
+- `signal` is `provider_domain` when the address is on the provider's own domain, or `provider_mx` when it's a custom domain whose mail is handled by an agent inbox provider (Nylas, Reloop, Shipmail). That second case catches agent inboxes on domains nobody has listed.
+- `agent_mailbox` is `null` when nothing was found. DNS problems or timeouts count as "nothing found", so the check can't hold up a signup.
+- Works in domain-only mode and in batches too: `{"domains": [...], "flag_agents": true}`.
+
 ## Check up to 50 at once
 
 ```
@@ -108,6 +135,7 @@ Addresses that aren't valid email syntax are listed in `invalid` and don't use u
 | `reasons` | string[] | Plain-English explanation, up to 6. Good for logs, not for logic. The wording can change. |
 | `suggestion` | string \| null | The corrected address for typos, e.g. `jane@gmail.com` for `jane@gmial.com`. |
 | `relay_provider` | string \| null | Set for privacy relays, e.g. `DuckDuckGo Email Protection`. |
+| `agent_mailbox` | object \| null | Only with `"flag_agents": true`: `{provider, signal}` for AI agent inboxes, otherwise `null`. |
 | `latency_ms` | number | Time the check took on our side. |
 | `remaining` | number \| null | Checks left on your key. `null` means no limit. |
 

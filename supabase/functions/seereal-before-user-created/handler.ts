@@ -8,6 +8,8 @@ export interface SeeRealResult {
   is_disposable: boolean;
   suggestion: string | null;
   relay_provider: string | null;
+  /** Only present when flagAgents/blockAgents is on: the AI agent inbox provider, or null. */
+  agent_mailbox?: { provider: string; signal: string } | null;
 }
 
 export interface Config {
@@ -21,6 +23,10 @@ export interface Config {
   blockTypos?: boolean;
   /** Send only the domain to SeeReal, never the full address. Typo hints are rebuilt here. */
   domainOnly?: boolean;
+  /** Ask SeeReal to mark AI agent mailboxes (Grok Bot, AgentMail, ...). Logged, not blocked. */
+  flagAgents?: boolean;
+  /** Reject sign-ups from AI agent mailboxes. Implies flagAgents. */
+  blockAgents?: boolean;
   fetch?: typeof fetch;
 }
 
@@ -34,6 +40,7 @@ export function decide(r: SeeRealResult, cfg: Config): string | null {
   if (r.is_disposable) return "Please use a permanent email address. Temporary inboxes are not accepted.";
   if (r.relay_provider && cfg.blockRelays) return "Please use your regular email address instead of a forwarding alias.";
   if (r.action === "block") return "This email domain cannot receive mail. Please check the address.";
+  if (r.agent_mailbox && cfg.blockAgents) return "Please sign up with your own email address. Inboxes run by AI agents are not accepted.";
   if (r.suggestion && cfg.blockTypos !== false) return `Did you mean ${r.suggestion}? Please check the address.`;
   return null;
 }
@@ -47,7 +54,10 @@ async function check(email: string, cfg: Config): Promise<SeeRealResult | null> 
     const res = await (cfg.fetch ?? fetch)(cfg.endpoint ?? "https://app.seereal.email/api/v1/check", {
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify(cfg.domainOnly ? { domain } : { email }),
+      body: JSON.stringify({
+        ...(cfg.domainOnly ? { domain } : { email }),
+        ...(cfg.flagAgents || cfg.blockAgents ? { flag_agents: true } : {}),
+      }),
       signal: AbortSignal.timeout(cfg.timeoutMs ?? 3000),
     });
     const body = await res.json().catch(() => null);
@@ -83,6 +93,9 @@ export async function handle(req: Request, cfg: Config): Promise<Response> {
   if (!result) {
     console.warn(`[seereal] check skipped for ${email.split("@")[1]}, allowing sign-up`);
     return json({}); // fail open
+  }
+  if (result.agent_mailbox && !cfg.blockAgents) {
+    console.info(`[seereal] AI agent mailbox (${result.agent_mailbox.provider}) signed up, allowed`);
   }
   const message = decide(result, cfg);
   return message ? reject(message) : json({});

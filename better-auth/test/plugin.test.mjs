@@ -108,3 +108,33 @@ test("domainOnly sends only the domain and rebuilds the typo hint", async () => 
   assert.match(await attempt("tester@mailinator.com"), /permanent email address/);
   assert.deepEqual(sent, [{ domain: "gmial.com" }, { domain: "mailinator.com" }]);
 });
+
+test("flagAgents asks for the agent check but never blocks on its own; blockAgents does", async () => {
+  const sent = [];
+  const agentFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    sent.push(body);
+    const agent = body.email.endsWith("@mail.grokbot.com") ? { provider: "Grok Bot (xAI)", signal: "provider_domain" } : null;
+    const answer = { email: body.email, domain: body.email.split("@")[1], action: agent ? "review" : "allow", verdict: "CLEAN", is_disposable: false, suggestion: null, relay_provider: null, agent_mailbox: agent };
+    return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const make = (opts) => betterAuth({
+    secret: "test-secret-test-secret-test-secret-123",
+    baseURL: "http://localhost:3000",
+    database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
+    emailAndPassword: { enabled: true },
+    plugins: [seereal({ apiKey: "sr_beta_test", fetch: agentFetch, ...opts })],
+  });
+  const attempt = async (a, email) => {
+    try {
+      await a.api.signUpEmail({ body: { email, password: "correct-horse-battery", name: "Test" } });
+      return "ok";
+    } catch (err) {
+      return err.body?.message ?? err.message;
+    }
+  };
+  assert.equal(await attempt(make({ flagAgents: true }), "helper@mail.grokbot.com"), "ok");
+  assert.match(await attempt(make({ blockAgents: true }), "helper2@mail.grokbot.com"), /AI agents are not accepted/);
+  assert.equal(await attempt(make({ blockAgents: true }), "real.person@gmail.com"), "ok");
+  assert.deepEqual(sent.map((b) => b.flag_agents), [true, true, true]);
+});

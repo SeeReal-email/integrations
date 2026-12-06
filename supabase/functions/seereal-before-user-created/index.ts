@@ -9,5 +9,7 @@ Deno.serve((req) =>
     blockRelays: Deno.env.get("SEEREAL_BLOCK_RELAYS") === "true",
     blockTypos: Deno.env.get("SEEREAL_BLOCK_TYPOS") !== "false",
     domainOnly: Deno.env.get("SEEREAL_DOMAIN_ONLY") === "true",
+    flagAgents: Deno.env.get("SEEREAL_FLAG_AGENTS") === "true",
+    blockAgents: Deno.env.get("SEEREAL_BLOCK_AGENTS") === "true",
   })
 );

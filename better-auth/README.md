@@ -27,6 +27,8 @@ seereal({
   blockTypos: true,          // "Did you mean ...?"
   blockRelays: false,        // Hide My Email etc. are real people
   domainOnly: false,         // true: send only "gmail.com", never the address
+  flagAgents: false,         // true: mark AI agent inboxes (Grok Bot, AgentMail, ...) in the result
+  blockAgents: false,        // true: reject sign-ups from AI agent inboxes
   paths: ["/sign-up/email"], // only guard these endpoints
   decide: (result) => null,  // your own rule: return a message to block, null to allow
   onError: (err, email) => console.warn(err),
@@ -47,3 +49,12 @@ The tests start a real Better Auth instance with an in-memory database and a fak
 ## Domain-only mode
 
 Set `domainOnly: true` and the plugin sends SeeReal only the domain of each address, never the address itself, so no personal data leaves your server. Detection is the same, and "Did you mean ...?" hints still show the user's full corrected address because the plugin puts it back together locally.
+
+## AI agent mailboxes
+
+AI agents can now sign up on their own: Grok Bot gives every account an inbox on `mail.grokbot.com`, and services like AgentMail or Nylas hand them out through an API. They are real mailboxes, so they pass throwaway checks.
+
+- `flagAgents: true` asks SeeReal to mark them. The result gets `agent_mailbox: { provider, signal }`, nothing is blocked, and you can react in `decide()`, for example give agent accounts fewer free credits.
+- `blockAgents: true` rejects them with "Please sign up with your own email address."
+
+Both are off by default.

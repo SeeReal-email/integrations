@@ -1,6 +1,6 @@
 {
   "name": "@seereal/better-auth",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Better Auth plugin that blocks throwaway (disposable) emails at sign-up with SeeReal, including new temp-mail domains that blocklists miss.",
   "license": "MIT",
   "type": "module",

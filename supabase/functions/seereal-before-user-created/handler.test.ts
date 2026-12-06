@@ -76,3 +76,21 @@ Deno.test("domainOnly sends only the domain and rebuilds the typo hint", async (
   assertMatch(body.error.message, /Did you mean jane\.doe@gmail\.com\?/);
   assertEquals(sent, [{ domain: "gmial.com" }]);
 });
+
+Deno.test("flagAgents only marks agent mailboxes; blockAgents rejects them", async () => {
+  const sent: Record<string, unknown>[] = [];
+  const agentFetch = ((_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    sent.push(body);
+    const agent = String(body.email).endsWith("@mail.grokbot.com") ? { provider: "Grok Bot (xAI)", signal: "provider_domain" } : null;
+    const answer = { action: agent ? "review" : "allow", verdict: "CLEAN", is_disposable: false, suggestion: null, relay_provider: null, agent_mailbox: agent };
+    return Promise.resolve(new Response(JSON.stringify(answer), { status: 200 }));
+  }) as unknown as typeof fetch;
+  const flagged = await handle(signedRequest("helper@mail.grokbot.com"), { ...cfg, fetch: agentFetch, flagAgents: true });
+  assertEquals(await flagged.json(), {});
+  const blocked = await handle(signedRequest("helper@mail.grokbot.com"), { ...cfg, fetch: agentFetch, blockAgents: true });
+  assertMatch((await blocked.json()).error.message, /AI agents are not accepted/);
+  const person = await handle(signedRequest("real.person@gmail.com"), { ...cfg, fetch: agentFetch, blockAgents: true });
+  assertEquals(await person.json(), {});
+  assertEquals(sent.map((b) => b.flag_agents), [true, true, true]);
+});

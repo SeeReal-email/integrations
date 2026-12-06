@@ -13,6 +13,8 @@ export interface SeeRealResult {
   suggestion: string | null;
   relay_provider: string | null;
   latency_ms: number;
+  /** Only present with flagAgents/blockAgents: the AI agent inbox provider (e.g. "Grok Bot (xAI)"), or null. */
+  agent_mailbox?: { provider: string; signal: "provider_domain" | "provider_mx" } | null;
 }
 
 export interface SeeRealOptions {
@@ -35,6 +37,14 @@ export interface SeeRealOptions {
    * leaves your server. Detection is the same; typo hints are rebuilt locally. Default false.
    */
   domainOnly?: boolean;
+  /**
+   * Ask SeeReal to mark AI agent mailboxes (Grok Bot, AgentMail, Nylas Agent Accounts, ...). The result then
+   * has agent_mailbox set, and an agent inbox turns "allow" into "review". Nothing is blocked unless
+   * blockAgents is also true or your own decide() does it. Default false.
+   */
+  flagAgents?: boolean;
+  /** Reject sign-ups from AI agent mailboxes. Implies flagAgents. Default false. */
+  blockAgents?: boolean;
   /** Which Better Auth endpoints to guard. Default: email sign-up, magic link, email OTP and change email. */
   paths?: string[];
   /** Custom decision: return an error message to block, or null to allow. Runs instead of the built-in rules. */
@@ -62,7 +72,10 @@ export async function checkEmail(email: string, options: SeeRealOptions = {}): P
     const res = await doFetch(options.endpoint ?? "https://app.seereal.email/api/v1/check", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify(options.domainOnly ? { domain } : { email }),
+      body: JSON.stringify({
+        ...(options.domainOnly ? { domain } : { email }),
+        ...(options.flagAgents || options.blockAgents ? { flag_agents: true } : {}),
+      }),
       signal: AbortSignal.timeout(options.timeoutMs ?? 3000),
     });
     const body = (await res.json().catch(() => null)) as (SeeRealResult & { error?: { code: string } }) | null;
@@ -92,6 +105,9 @@ export function defaultDecision(result: SeeRealResult, options: SeeRealOptions =
   }
   if (result.action === "block" && options.blockUndeliverable !== false) {
     return "This email domain cannot receive mail. Please check the address.";
+  }
+  if (result.agent_mailbox && options.blockAgents === true) {
+    return "Please sign up with your own email address. Inboxes run by AI agents are not accepted.";
   }
   if (result.suggestion && options.blockTypos !== false) {
     return `Did you mean ${result.suggestion}? Please check the address.`;
