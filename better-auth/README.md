@@ -14,6 +14,8 @@ export const auth = betterAuth({
 
 Put your key in `SEEREAL_API_KEY` and that's it. No key yet? Get a free one at https://seereal.email/get-key. If an address gets rejected, Better Auth answers with a 400, `code: "SEEREAL_EMAIL_REJECTED"` and a message you can show to the user directly.
 
+A longer walkthrough with options and edge cases: [Block disposable emails in Better Auth](https://seereal.email/guides/better-auth).
+
 By default it checks email sign-up, magic link, email OTP and change email.
 
 ## Options

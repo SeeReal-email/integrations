@@ -16,7 +16,7 @@ They all behave the same way:
 
 You need an API key. We're in beta and keys are free: get one at https://seereal.email/get-key.
 
-Using another stack? The API is one POST request: see [API.md](API.md).
+Using another stack? The API is one POST request: see [API.md](API.md). There are also [guides for Next.js, Express, Laravel, Django and Firebase](https://seereal.email/guides).
 
 ## License
 

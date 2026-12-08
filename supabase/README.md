@@ -8,6 +8,8 @@ The function checks Supabase's webhook signature, so only your project can call 
 
 You need a SeeReal key. Get a free one at https://seereal.email/get-key.
 
+Step-by-step guide: [Block disposable emails in Supabase Auth](https://seereal.email/guides/supabase).
+
 1. Copy `functions/seereal-before-user-created` into `supabase/functions/` in your project.
 2. Deploy:
    ```sh

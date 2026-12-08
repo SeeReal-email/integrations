@@ -1,5 +1,7 @@
 # SeeReal Signup Guard for WordPress
 
+Full guide: [Block disposable emails in WordPress](https://seereal.email/guides/wordpress).
+
 Stops throwaway emails on the WordPress registration form, WooCommerce registration and multisite signups.
 
 ## Install
