@@ -178,7 +178,7 @@ Errors come back as `{"error": {"code": "...", "message": "..."}}`.
 
 ## Don't let us break your signup
 
-Call SeeReal with a short timeout (we use 1,200 to 3,000 ms in our plugins). If the call times out or returns an error, let the signup through and log it. A missed burner is better than a real customer who can't sign up.
+Call SeeReal with a timeout of about 2,500 ms: a domain we have never seen can take up to 2 seconds while its checks finish (our plugins use 3,000 ms). If the call times out or returns an error, let the signup through and log it. A missed burner is better than a real customer who can't sign up.
 
 ```ts
 async function checkEmail(email: string) {
@@ -190,7 +190,7 @@ async function checkEmail(email: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ email }),
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return null; // fail open
     return await res.json();
